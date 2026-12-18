@@ -52,7 +52,7 @@ Click any of the 4 circular swatches in the header to switch between **Dark**, *
 1. Go to [https://github.com/hsk001/EMICalPro](https://github.com/hsk001/EMICalPro) and sign in.
 2. Click **Add file** → **Upload files**.
 3. Drag and drop:
-   - `index.html` (your renamed `EMI_Calculator_Pro_v2_credits.html`)
+   - `index.html`
    - `README.md`
    - `MANUAL.md`
 4. Scroll down to **Commit changes**, write a short message (e.g., `Initial release of EMI Calculator Pro`), and click **Commit changes**.
