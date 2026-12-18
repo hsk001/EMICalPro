@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<!--
+  EMI Calculator Pro
+  Author: hsk001
+  GitHub: https://github.com/hsk001/EMICalPro
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMI Calculator Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0f1117; --bg2:#181c27; --bg3:#1e2333; --border:#2a3048;
+  --text:#e8eaf0; --muted:#6b7494; --accent:#f5a623; --accent2:#e8890a;
+  --green:#3ecf8e; --red:#f26c4f; --blue:#5b8dee;
+  --radius:12px; --shadow:0 4px 24px rgba(0,0,0,.4);
+  --mono:'JetBrains Mono',monospace; --sans:'Inter',sans-serif;
+}
+[data-theme="light"]{--bg:#f4f7fc;--bg2:#ffffff;--bg3:#e8eef6;--border:#d0d7e6;--text:#1a1f35;--muted:#64748b;--accent:#03a9f4;--accent2:#0288d1;--shadow:0 4px 24px rgba(0,0,0,.1)}
+[data-theme="m-amber"]{--bg:#fafafa;--bg2:#fff;--bg3:#f5f5f5;--border:#e0e0e0;--text:#212121;--muted:#9e9e9e;--accent:#ff6f00;--accent2:#e65100;--green:#2e7d32;--red:#c62828;--blue:#1565c0;--shadow:0 4px 24px rgba(0,0,0,.12)}
+[data-theme="terminal"]{--bg:#000;--bg2:#0a0a0a;--bg3:#0f1a0f;--border:#1a3d1a;--text:#00ff41;--muted:#006b1a;--accent:#00ff41;--accent2:#00cc33;--green:#00ff41;--red:#ff4444;--blue:#00ff41;--radius:4px;--shadow:0 0 16px rgba(0,255,65,.15);--mono:'Courier New',monospace;--sans:'Courier New',monospace}
+[data-theme="terminal"] .stat-val,[data-theme="terminal"] .logo-text,[data-theme="terminal"] .card-title{text-shadow:0 0 8px rgba(0,255,65,.6)}
+[data-theme="terminal"] .btn-primary,[data-theme="terminal"] .seg-btn.on,[data-theme="terminal"] .tab.on{color:#000;text-shadow:none}
+[data-theme="terminal"] .logo-icon{background:var(--accent);color:#000}
+[data-theme="terminal"] .badge{background:transparent;color:var(--accent);border-color:var(--accent)}
+[data-theme="terminal"] body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.30) 0px,rgba(0,0,0,.07) 1px,transparent 1px,transparent 3px);pointer-events:none;z-index:9999}
+[data-theme="terminal"] input,[data-theme="terminal"] select{caret-color:#00ff41}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh;transition:background .3s,color .3s;font-size:14px}
+
+/* Header */
+.header{background:var(--bg2);border-bottom:1px solid var(--border);padding:13px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{width:34px;height:34px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#000}
+.logo-text{font-size:16px;font-weight:700;letter-spacing:-.3px}
+.logo-sub{font-size:11px;color:var(--muted)}
+.header-right{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.theme-picker{display:flex;gap:5px;align-items:center;flex-wrap:wrap;max-width:260px}
+.theme-btn{width:22px;height:22px;border-radius:50%;border:2px solid transparent;cursor:pointer;transition:transform .15s,border-color .15s;flex-shrink:0}
+.theme-btn:hover{transform:scale(1.25)}
+.theme-btn.active{border-color:var(--text)}
+.t-dark{background:#181c27;border:2px solid #444}.t-light{background:linear-gradient(135deg, #81d4fa, #03a9f4);border:2px solid transparent}
+.t-mamber{background:linear-gradient(135deg,#ff6f00,#ffca28)}.t-terminal{background:#000;border:2px solid #00ff41;box-shadow:0 0 6px rgba(0,255,65,.5)}
+
+/* Buttons */
+.btn{background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:7px 13px;font-size:12.5px;font-family:var(--sans);font-weight:500;cursor:pointer;transition:background .15s;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.btn:hover{background:var(--border)}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#000;font-weight:700}
+.btn-primary:hover{background:var(--accent2);border-color:var(--accent2)}
+
+/* Layout */
+.app{max-width:1300px;margin:0 auto;padding:24px 18px}
+.grid-main{display:grid;grid-template-columns:370px 1fr;gap:18px;align-items:start}
+@media(max-width:920px){.grid-main{grid-template-columns:1fr}}
+
+/* Card */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:20px;transition:background .3s,border-color .3s}
+.card+.card{margin-top:16px}
+.card-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.card-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* Form */
+.field{margin-bottom:14px}
+.field:last-child{margin-bottom:0}
+.field-label{font-size:12px;color:var(--muted);margin-bottom:5px;font-weight:500;display:flex;justify-content:space-between;align-items:center}
+.field-hint{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:600}
+.input-wrap{position:relative}
+.input-pfx,.input-sfx{position:absolute;top:50%;transform:translateY(-50%);font-size:12px;color:var(--muted);font-family:var(--mono);pointer-events:none;z-index:1}
+.input-pfx{left:10px}.input-sfx{right:10px}
+input[type="number"],input[type="text"],input[type="month"],select{width:100%;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:9px 12px;font-size:13.5px;font-family:var(--mono);outline:none;transition:border-color .15s,background .3s;-moz-appearance:textfield;appearance:none}
+input[type="number"]::-webkit-outer-spin-button,input[type="number"]::-webkit-inner-spin-button{-webkit-appearance:none}
+input:focus,select:focus{border-color:var(--accent)}
+input.pfx{padding-left:26px}
+input.sfx{padding-right:30px}
+select{cursor:pointer;padding-right:10px}
+select option{background:var(--bg2);color:var(--text)}
+.range-row{display:flex;gap:8px;align-items:center;margin-top:12px;margin-bottom:4px}
+input[type="range"]{flex:1;-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;background:var(--border);outline:none;cursor:pointer}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);border:3px solid var(--bg2);box-shadow:0 0 0 1px var(--accent)}
+.seg-ctrl{display:flex;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:2px;gap:2px}
+.seg-btn{flex:1;padding:7px 6px;border:none;border-radius:6px;background:transparent;color:var(--muted);font-size:12px;font-weight:500;font-family:var(--sans);cursor:pointer;transition:background .15s,color .15s}
+.seg-btn.on{background:var(--accent);color:#000;font-weight:700}
+.adv-toggle{width:100%;background:none;border:none;color:var(--muted);font-size:12px;font-family:var(--sans);cursor:pointer;text-align:left;padding:10px 0 6px;display:flex;align-items:center;gap:6px;border-top:1px solid var(--border);margin-top:6px}
+.adv-arrow{transition:transform .2s;display:inline-block}
+.adv-toggle.open .adv-arrow{transform:rotate(90deg)}
+.collapsible{overflow:hidden;transition:max-height .3s ease}
+.flex2{display:flex;gap:10px}
+.flex2>*{flex:1;min-width:0}
+
+/* Stats */
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+@media(max-width:600px){.stat-grid{grid-template-columns:1fr 1fr}}
+.stat-box{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.stat-lbl{font-size:10.5px;color:var(--muted);margin-bottom:3px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.stat-val{font-size:17px;font-family:var(--mono);font-weight:700;color:var(--text);letter-spacing:-.5px;word-break:break-all}
+.c-accent{color:var(--accent)}.c-red{color:var(--red)}.c-blue{color:var(--blue)}.c-green{color:var(--green)}.c-muted{color:var(--muted)}
+
+/* Donut */
+.donut-wrap{display:flex;align-items:center;gap:20px;margin-bottom:18px;flex-wrap:wrap}
+.donut-canvas-wrap{position:relative;width:140px;height:140px;flex-shrink:0}
+.donut-legend{flex:1;min-width:150px}
+.leg-item{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px}
+.leg-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.leg-val{font-family:var(--mono);font-weight:600;margin-left:auto}
+.savings-box{display:none;margin-top:10px;padding:9px 12px;background:rgba(62,207,142,.1);border:1px solid var(--green);border-radius:8px;font-size:12px;color:var(--green)}
+
+/* Charts */
+.chart-wrap{position:relative;height:210px;margin-bottom:4px}
+
+/* Compare */
+.cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.cmp-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:13px;font-size:12.5px}
+.cmp-card h4{color:var(--accent);font-size:13px;margin-bottom:8px}
+.cmp-row{display:flex;justify-content:space-between;margin-bottom:4px;gap:8px}
+.cmp-key{color:var(--muted)}
+.cmp-val{font-family:var(--mono);font-weight:600}
+.cmp-val.pos{color:var(--green)}.cmp-val.neg{color:var(--red)}
+
+/* Tables */
+.tbl-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px}
+.tabs{display:flex;gap:4px}
+.tab{padding:6px 12px;border-radius:6px;border:1px solid var(--border);background:var(--bg3);color:var(--muted);font-size:12px;font-weight:500;font-family:var(--sans);cursor:pointer;transition:all .15s}
+.tab.on{background:var(--accent);border-color:var(--accent);color:#000;font-weight:700}
+.tbl-wrap{overflow:auto;border:1px solid var(--border);border-radius:10px;max-height:400px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:540px}
+thead th{background:var(--bg3);color:var(--muted);font-weight:700;text-transform:uppercase;font-size:10.5px;letter-spacing:.6px;padding:10px 12px;text-align:right;position:sticky;top:0;z-index:2;border-bottom:1px solid var(--border);white-space:nowrap}
+thead th:first-child{text-align:left}
+td{padding:8px 12px;text-align:right;font-family:var(--mono);border-bottom:1px solid var(--border);white-space:nowrap}
+td:first-child{text-align:left;font-family:var(--sans);font-weight:500}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:color-mix(in srgb,var(--accent) 5%,transparent)}
+tr.grand td{background:var(--bg);font-weight:700;font-size:13px}
+.prog-bar-wrap{display:flex;align-items:center;gap:5px;justify-content:flex-end}
+.prog-track{width:48px;height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:var(--green);border-radius:2px}
+.prog-lbl{font-size:10px;color:var(--muted);width:30px;text-align:right}
+
+/* Tooltip */
+.tip{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;background:var(--border);color:var(--muted);font-size:9px;font-style:normal;font-weight:700;cursor:help;position:relative;vertical-align:middle}
+.tip::after{content:attr(data-tip);position:absolute;left:50%;top:-6px;transform:translate(-50%,-100%);background:var(--bg);border:1px solid var(--border);color:var(--text);padding:6px 10px;border-radius:7px;font-size:11px;font-weight:400;white-space:nowrap;z-index:200;box-shadow:var(--shadow);pointer-events:none;opacity:0;transition:opacity .15s}
+.tip:hover::after{opacity:1}
+
+/* Modal */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:300;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:24px;width:430px;max-width:94vw;box-shadow:var(--shadow);animation:slideUp .2s ease}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.modal-title{font-size:15px;font-weight:700}
+.modal-close{background:none;border:none;color:var(--muted);cursor:pointer;font-size:22px;line-height:1}
+.pp-list{max-height:190px;overflow-y:auto;margin-bottom:12px}
+.pp-item{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px;gap:8px}
+.pp-del{background:none;border:none;color:var(--red);cursor:pointer;font-size:17px;line-height:1;flex-shrink:0}
+
+/* Misc */
+.badge{display:inline-block;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:700;vertical-align:middle;margin-left:5px;background:rgba(62,207,142,.15);color:var(--green);border:1px solid var(--green)}
+.empty{text-align:center;padding:36px 16px;color:var(--muted);font-size:13px}
+.empty .icon{font-size:32px;margin-bottom:8px}
+.mora-hint{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5}
+.mora-warn{font-size:11px;color:var(--red);margin-top:5px;line-height:1.4;display:none}
+.pp-row{display:flex;gap:8px;margin-bottom:10px;align-items:flex-end}
+.pp-lbl{font-size:11px;color:var(--muted);margin-bottom:4px}
+
+@media print{
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .header,.left-col,.btn,.tabs,.tbl-header{display:none !important}
+  .grid-main{grid-template-columns:1fr !important}
+  body,.card{background:#fff !important;color:#000 !important}
+  .card{border:1px solid #ccc !important;box-shadow:none !important}
+  td,th{color:#000 !important;background:#fff !important}
+  .tbl-wrap{max-height:none !important;overflow:visible !important;border:1px solid #ccc !important}
+  #donut-canvas{width:140px !important;height:140px !important}
+  #line-canvas{width:760px !important;height:210px !important;max-width:100%}
+  #tab-schedule,#tab-yearly,#tab-fy{display:block !important}
+  .prog-track { background: #e0e0e0 !important; }
+  .prog-fill { background: #3ecf8e !important; }
+  thead { display: table-header-group !important; }
+  thead th { position: static !important; }
+  tr { page-break-inside: avoid !important; }
+  #tab-schedule::before { content: 'Repayment Schedule'; font-weight: bold; font-size: 14px; display: block; margin: 20px 0 10px; color: #000; }
+  #tab-yearly::before { content: 'Year-wise Summary'; font-weight: bold; font-size: 14px; display: block; margin: 20px 0 10px; color: #000; }
+  #tab-fy::before { content: 'Financial Year Summary'; font-weight: bold; font-size: 14px; display: block; margin: 20px 0 10px; color: #000; }
+}
+
+.app-footer{text-align:center;font-size:12px;color:var(--muted);padding:18px 16px 28px;border-top:1px solid var(--border);margin-top:24px}
+.app-footer a{color:var(--accent);text-decoration:none;font-weight:600}
+.app-footer a:hover{text-decoration:underline}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeUp .3s ease both}
+</style>
+</head>
+<body data-theme="light">
+
+<header class="header">
+  <div class="logo">
+    <div class="logo-icon">₹</div>
+    <div>
+      <div class="logo-text">EMI Calculator <span class="badge">Pro</span></div>
+      <div class="logo-sub">Loan Repayment Planner</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="theme-picker">
+      <div class="theme-btn t-dark"    title="Dark"            onclick="setTheme('dark',this)"></div>
+      <div class="theme-btn t-light active" title="Light"      onclick="setTheme('light',this)"></div>
+      <div class="theme-btn t-mamber"  title="Material Amber"  onclick="setTheme('m-amber',this)"></div>
+      <div class="theme-btn t-terminal" title="Terminal"       onclick="setTheme('terminal',this)"></div>
+    </div>
+    <button class="btn" onclick="openModal()">⚡ Prepayments</button>
+    <button class="btn btn-primary" onclick="exportCSV()">⬇ Export CSV</button>
+    <button class="btn" onclick="printPage()">🖨 Print</button>
+  </div>
+</header>
+
+<div class="app">
+<div class="grid-main">
+
+<div class="left-col">
+<div class="card">
+  <div class="card-title">Loan Details</div>
+
+  <div class="field">
+    <div class="field-label">
+      <span>Principal Amount <i class="tip" data-tip="Total loan amount borrowed">?</i></span>
+      <span class="field-hint" id="lbl-P">10,00,000</span>
+    </div>
+    <div class="input-wrap">
+      <input type="number" id="principal" value="1000000" min="1000" max="999999999" step="1000" oninput="syncR('principal');calc()">
+    </div>
+    <div class="range-row">
+      <input type="range" id="principal-r" min="10000" max="100000000" step="10000" value="1000000" oninput="syncI('principal');calc()">
+    </div>
+  </div>
+
+  <div class="field">
+    <div class="field-label">
+      <span>Annual Interest Rate <i class="tip" data-tip="Yearly interest rate applied to outstanding balance">?</i></span>
+      <span class="field-hint" id="lbl-R">9.00%</span>
+    </div>
+    <div class="input-wrap">
+      <input type="number" id="rate" class="sfx" value="9" min="0" max="99.99" step="0.05" oninput="syncR('rate');calc()">
+      <span class="input-sfx">%</span>
+    </div>
+    <div class="range-row">
+      <input type="range" id="rate-r" min="0" max="36" step="0.05" value="9" oninput="syncI('rate');calc()">
+    </div>
+  </div>
+
+  <div class="field">
+    <div class="field-label">
+      <span>Loan Tenure (Incl. Moratorium)</span>
+      <span class="field-hint" id="lbl-T">7 Yr</span>
+    </div>
+    <div class="flex2">
+      <input type="number" id="tenure" value="7" min="1" max="30" step="1" oninput="syncR('tenure');calc()">
+      <select id="tenure-unit" onchange="updateTenureRange();calc()">
+        <option value="years" selected>Years</option>
+        <option value="months">Months</option>
+      </select>
+    </div>
+    <div class="range-row">
+      <input type="range" id="tenure-r" min="1" max="30" step="1" value="7" oninput="syncI('tenure');calc()">
+    </div>
+  </div>
+
+  <div class="field">
+    <div class="field-label">Repayment Frequency</div>
+    <div class="seg-ctrl" id="freq-ctrl">
+      <button class="seg-btn on" onclick="setFreq('monthly',this)">Monthly</button>
+      <button class="seg-btn"    onclick="setFreq('quarterly',this)">Quarterly</button>
+      <button class="seg-btn"    onclick="setFreq('halfyearly',this)">Half-yearly</button>
+    </div>
+  </div>
+
+  <div class="field">
+    <div class="field-label">
+      <span>Repayment Method <i class="tip" data-tip="EMI: fixed equal instalments throughout tenure. Equal Principal: principal divided equally -- interest reduces each period so EMI falls over time.">?</i></span>
+    </div>
+    <div class="seg-ctrl">
+      <button class="seg-btn on" id="method-reducing"        onclick="setLoanType('reducing',this)">EMI</button>
+      <button class="seg-btn"    id="method-equal-principal"  onclick="setLoanType('equal-principal',this)">Equal Principal</button>
+    </div>
+    <div class="mora-hint" id="loan-type-note" style="display:none"></div>
+  </div>
+
+  <div class="field">
+    <div class="field-label">Loan Start Date</div>
+    <input type="month" id="start-date" oninput="calc()">
+  </div>
+
+  <input type="hidden" id="loan-type" value="reducing">
+  <button class="adv-toggle" id="adv-btn" onclick="toggleAdv()">
+    <span class="adv-arrow">▶</span> Advanced Options
+  </button>
+  <div class="collapsible" id="adv-section" style="max-height:0">
+    <div style="padding-top:10px">
+      <div class="field">
+        <div class="field-label"><span>Processing Fee <i class="tip" data-tip="One-time fee on principal">?</i></span></div>
+        <div class="input-wrap">
+          <input type="number" id="proc-fee" class="sfx" value="0" min="0" max="10" step="0.1" oninput="calc()">
+          <span class="input-sfx">%</span>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label"><span>GST on Processing Fee <i class="tip" data-tip="Tax on processing fee">?</i></span></div>
+        <div class="input-wrap">
+          <input type="number" id="gst" class="sfx" value="18" min="0" max="28" step="1" oninput="calc()">
+          <span class="input-sfx">%</span>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label">
+          <span>Moratorium Period <i class="tip" data-tip="Grace months before EMI begins">?</i></span>
+          <span class="field-hint" id="lbl-mora">0 mo</span>
+        </div>
+        <div class="input-wrap">
+          <input type="number" id="mora" class="sfx" value="0" min="0" max="36" step="1" oninput="document.getElementById('lbl-mora').textContent=Math.max(0,+this.value||0)+' mo';toggleMoraType();calc()">
+          <span class="input-sfx">mo</span>
+        </div>
+        <div class="mora-warn" id="mora-warn">Moratorium period is greater than or equal to total tenure — showing 1 final repayment instalment.</div>
+      </div>
+      <div class="field" id="mora-type-field" style="display:none">
+        <div class="field-label"><span>Moratorium Type <i class="tip" data-tip="Accrued: interest capitalises into balance, EMI rises. Serviced: pay interest monthly, principal unchanged.">?</i></span></div>
+        <div class="seg-ctrl">
+          <button class="seg-btn on" id="mora-serviced" onclick="setMoraType('serviced',this)">Serviced</button>
+          <button class="seg-btn"    id="mora-accrued"  onclick="setMoraType('accrued',this)">Accrued</button>
+        </div>
+        <div class="mora-hint" id="mora-hint">You pay only the monthly interest during the grace period; principal &amp; EMI unchanged after.</div>
+      </div>
+
+      <div class="field">
+        <div class="field-label"><span>Compare at Rate <i class="tip" data-tip="See EMI and interest at a different rate side-by-side">?</i></span></div>
+        <div class="input-wrap">
+          <input type="number" id="cmp-rate" class="sfx" value="" min="0" max="99.99" step="0.1" placeholder="e.g. 9.5" oninput="calc()">
+          <span class="input-sfx">%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="right-col">
+  <div class="card fade-in">
+    <div class="card-title">Repayment Summary</div>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="stat-lbl" id="lbl-emi">EMI / Instalment</div><div class="stat-val c-accent" id="s-emi">&mdash;</div></div>
+      <div class="stat-box"><div class="stat-lbl">Total Payment</div><div class="stat-val" id="s-total">&mdash;</div></div>
+      <div class="stat-box"><div class="stat-lbl">Total Interest</div><div class="stat-val c-red" id="s-interest">&mdash;</div></div>
+      <div class="stat-box"><div class="stat-lbl">Loan Principal</div><div class="stat-val c-blue" id="s-principal">&mdash;</div></div>
+      <div class="stat-box"><div class="stat-lbl">Interest Burden</div><div class="stat-val" id="s-ipct">&mdash;</div></div>
+      <div class="stat-box"><div class="stat-lbl">Processing Cost</div><div class="stat-val c-muted" id="s-fee">&mdash;</div></div>
+    </div>
+    <div class="donut-wrap">
+      <div class="donut-canvas-wrap">
+        <canvas id="donut-canvas" width="140" height="140"></canvas>
+      </div>
+      <div class="donut-legend">
+        <div class="leg-item"><div class="leg-dot" style="background:var(--blue)"></div><span>Principal</span><span class="leg-val c-blue" id="leg-p">&mdash;</span></div>
+        <div class="leg-item"><div class="leg-dot" style="background:var(--red)"></div><span>Total Interest</span><span class="leg-val c-red" id="leg-i">&mdash;</span></div>
+        <div class="leg-item"><div class="leg-dot" style="background:var(--accent)"></div><span>Processing Fee</span><span class="leg-val c-accent" id="leg-f">&mdash;</span></div>
+        <div class="savings-box" id="savings-box"></div>
+      </div>
+    </div>
+    <div class="card-title">Outstanding Balance Over Time</div>
+    <div class="chart-wrap">
+      <canvas id="line-canvas"></canvas>
+    </div>
+    <div id="cmp-section" style="display:none">
+      <div class="card-title" style="margin-top:16px">Rate Comparison</div>
+      <div class="cmp-grid" id="cmp-grid"></div>
+    </div>
+  </div>
+
+  <div class="card fade-in">
+    <div class="tbl-header">
+      <div class="tabs">
+        <button class="tab on" onclick="showTab('schedule',this)">Repayment Schedule</button>
+        <button class="tab"    onclick="showTab('yearly',this)">Year-wise</button>
+        <button class="tab"    onclick="showTab('fy',this)">Financial Year</button>
+      </div>
+      <button class="btn btn-primary" onclick="exportCSV()">⬇ CSV</button>
+    </div>
+    <div id="tab-schedule">
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>#</th><th>Date</th><th>Payment / Accrual</th><th>Principal</th><th>Interest</th><th>Balance</th><th>% Paid</th></tr></thead>
+        <tbody id="tb-sched"><tr><td colspan="7"><div class="empty"><div class="icon">📊</div>Enter loan details to generate schedule</div></td></tr></tbody>
+      </table></div>
+    </div>
+    <div id="tab-yearly" style="display:none">
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Year</th><th>Principal Paid</th><th>Interest Paid</th><th>Total Paid</th><th>Year-end Balance</th></tr></thead>
+        <tbody id="tb-yearly"></tbody>
+      </table></div>
+    </div>
+    <div id="tab-fy" style="display:none">
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Financial Year <span style="font-weight:400;text-transform:none">(Apr&ndash;Mar)</span></th><th>Principal Paid</th><th>Interest Paid</th><th>Total Paid</th><th>Year-end Balance</th></tr></thead>
+        <tbody id="tb-fy"></tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">⚡ Prepayments / Lump-sum Payments</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <p style="color:var(--muted);font-size:12px;margin-bottom:14px">Add lump-sum payments matching the exact instalment <strong>#</strong> shown in the Repayment Schedule table to reduce principal and save interest.</p>
+    <div class="pp-row">
+      <div style="flex:0 0 100px">
+        <div class="pp-lbl">Instalment #</div>
+        <input type="number" id="pp-inst" min="1" placeholder="e.g. 12" style="padding:8px 10px;font-size:13px">
+      </div>
+      <div style="flex:1">
+        <div class="pp-lbl">Amount</div>
+        <input type="number" id="pp-amt" min="0" placeholder="e.g. 50000" style="padding:8px 10px;font-size:13px">
+      </div>
+      <button class="btn btn-primary" onclick="addPrepay()">Add</button>
+    </div>
+    <div class="pp-list" id="pp-list"><div style="color:var(--muted);font-size:12px;padding:10px 0;text-align:center">No prepayments added yet.</div></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:4px" onclick="closeModal()">✓ Done &mdash; Recalculate</button>
+  </div>
+</div>
+
+<footer class="app-footer">
+  Built by <strong>hsk001</strong> &middot; <a href="https://github.com/hsk001/EMICalPro" target="_blank" rel="noopener">github.com/hsk001/EMICalPro</a>
+</footer>
+
+<script>
+'use strict';
+let gFreq='monthly', gMoraType='serviced', gPrepayments={}, gSchedule=[], gActiveTab='schedule', gDonutRaf=null, gLineRaf=null;
+
+window.addEventListener('load',()=>{
+  const now=new Date();
+  document.getElementById('start-date').value=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  updateLabel('principal'); updateLabel('rate'); updateLabel('tenure');
+  calc();
+});
+
+// Theme
+function setTheme(t,el){
+  document.body.dataset.theme=t;
+  document.querySelectorAll('.theme-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ if(gSchedule.length) redrawCharts(); }));
+}
+function redrawCharts(){
+  const P=Math.max(0,+V('principal')||0), I=gSchedule.reduce((s,r)=>s+r.interest,0);
+  const fee=P*(Math.max(0,+V('proc-fee')||0)/100)*(1+Math.max(0,+V('gst')||0)/100);
+  drawDonut(P,I,fee,true); drawLine(true);
+}
+
+// Helpers
+const V=id=>document.getElementById(id).value;
+const $=id=>document.getElementById(id);
+function cssVar(v){ return getComputedStyle(document.body).getPropertyValue(v).trim(); }
+function fmt(n){ return isNaN(n)?'0':Math.round(n).toLocaleString('en-IN'); }
+function fmtD(n){ return isNaN(n)?'0':n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtShort(n){ return n>=1e7?(n/1e7).toFixed(1)+'Cr':n>=1e5?(n/1e5).toFixed(1)+'L':n>=1e3?(n/1e3).toFixed(0)+'K':Math.round(n)+''; }
+
+// Slider sync
+function syncR(id){ const v=+$(id).value; const r=$(id+'-r'); if(r)r.value=v; updateLabel(id); }
+function syncI(id){ const v=+$(id+'-r').value; $(id).value=v; updateLabel(id); }
+function updateLabel(id){
+  const v=Math.max(0,+$(id).value||0);
+  if(id==='principal') $('lbl-P').textContent=fmt(v);
+  if(id==='rate')      $('lbl-R').textContent=v.toFixed(2)+'%';
+  if(id==='tenure')    $('lbl-T').textContent=v+' '+(V('tenure-unit')==='years'?'Yr':'Mo');
+}
+function updateTenureRange(){
+  const inp=$('tenure'), r=$('tenure-r'), u=V('tenure-unit');
+  const maxVal=u==='years'?30:360;
+  inp.max=maxVal; r.min=1; r.max=maxVal; r.step=1;
+  const clamped=Math.min(maxVal,Math.max(1,parseInt(inp.value,10)||1));
+  inp.value=clamped; r.value=clamped;
+  updateLabel('tenure');
+}
+
+// Controls
+function setFreq(f,el){
+  gFreq=f;
+  el.parentElement.querySelectorAll('.seg-btn').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  calc();
+}
+function toggleAdv(){ const s=$('adv-section'),b=$('adv-btn'),o=s.style.maxHeight!=='0px'&&s.style.maxHeight!=='0'; s.style.maxHeight=o?'0':'700px'; b.classList.toggle('open',!o); }
+function toggleMoraType(){ $('mora-type-field').style.display=Math.max(0,+V('mora')||0)>0?'block':'none'; }
+function setMoraType(t,el){
+  gMoraType=t;
+  el.parentElement.querySelectorAll('.seg-btn').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  $('mora-hint').textContent=t==='accrued'?'Interest compounds on principal; EMI recalculated on higher balance.':'You pay only the monthly interest during the grace period; principal & EMI unchanged after.';
+  calc();
+}
+
+// Loan type note
+function setLoanType(t, el){
+  $('loan-type').value = t;
+  ['method-reducing','method-equal-principal'].forEach(id=>$(id).classList.remove('on'));
+  el.classList.add('on');
+  updateLoanTypeNote();
+  calc();
+}
+function updateLoanTypeNote(){
+  const n=$('loan-type-note'), t=V('loan-type');
+  if(t==='equal-principal'){ n.style.display='block'; n.textContent='Principal divided equally each instalment; interest charged only on outstanding balance -- EMI decreases every period.'; }
+  else                     { n.style.display='none'; }
+}
+
+// Build mora rows helper
+function buildMoraRows(P,moraM,monthlyR,baseYear,baseMonth,moraType){
+  const rows=[];
+  let runBal=P;
+  const isAccrued=moraType==='accrued';
+  for(let m=1;m<=moraM;m++){
+    const moraInt=isAccrued?runBal*monthlyR:P*monthlyR;
+    if(isAccrued) runBal+=moraInt;
+    const totalM=baseMonth+m, dy=baseYear+Math.floor(totalM/12), dm=totalM%12;
+    const dateStr=new Date(dy,dm,1).toLocaleDateString('en-IN',{month:'short',year:'numeric'});
+    const fyKey=dm>=3?`FY ${dy}-${String(dy+1).slice(-2)}`:`FY ${dy-1}-${String(dy).slice(-2)}`;
+    // For accrued moratorium, interest is capitalised into balance and paid in later EMIs, so cash outflow (instTotal) is 0
+    rows.push({num:m,date:dateStr,instTotal:isAccrued?0:moraInt,principal:0,interest:moraInt,balance:isAccrued?runBal:P,cumPrincipal:0,isMoraRow:true,moraType:moraType,calYear:dy,fy:fyKey});
+  }
+  return {rows, balAfterMora:isAccrued?runBal:P};
+}
+
+// Reusable schedule engine (ensures base, prepayment savings, and rate comparison stay consistent)
+function computeSchedule({P, annRate, N, perYear, instMonths, moraM, moraType, loanType, baseYear, baseMonth, prepayments}){
+  const r=annRate/100/perYear, monthlyR=annRate/100/12;
+  const {rows:moraRows, balAfterMora}=moraM>0?buildMoraRows(P,moraM,monthlyR,baseYear,baseMonth,moraType):{rows:[],balAfterMora:P};
+  const isEqP = loanType === 'equal-principal';
+  const eqPrincipal = isEqP ? balAfterMora / N : 0;
+  let emi;
+  if(isEqP) { emi=eqPrincipal+(balAfterMora*r); }
+  else      { emi=r===0?balAfterMora/N:balAfterMora*r*Math.pow(1+r,N)/(Math.pow(1+r,N)-1); }
+
+  const schedule=moraRows.slice();
+  let balance=balAfterMora, cumPrincipal=0;
+  const emiStart=moraRows.length+1;
+
+  for(let i=1;i<=N;i++){
+    const rowNum = emiStart-1+i;
+    let instI,instP,instEMI;
+    if(isEqP){
+      instP=eqPrincipal; instI=balance*r; instEMI=instP+instI;
+    } else {
+      instI=balance*r; instP=emi-instI; instEMI=emi;
+    }
+    const pp=(prepayments && prepayments[rowNum])||0;
+    instP=Math.max(0,instP);
+    if(instP+pp>=balance){ instP=balance; balance=0; instEMI=instP+instI; }
+    else{ instP+=pp; balance=Math.max(0,balance-instP); if(isEqP) instEMI=instP+instI; }
+    cumPrincipal+=instP;
+    const totalM=baseMonth+moraM+i*instMonths;
+    const dy=baseYear+Math.floor(totalM/12), dm=totalM%12;
+    const dateStr=new Date(dy,dm,1).toLocaleDateString('en-IN',{month:'short',year:'numeric'});
+    const fyKey=dm>=3?`FY ${dy}-${String(dy+1).slice(-2)}`:`FY ${dy-1}-${String(dy).slice(-2)}`;
+    schedule.push({num:rowNum,date:dateStr,instTotal:instEMI,principal:instP,interest:instI,balance,cumPrincipal,isMoraRow:false,calYear:dy,fy:fyKey});
+    if(balance<0.005) break;
+  }
+
+  const totalPayment=schedule.reduce((s,rw)=>s+rw.instTotal,0);
+  const totalInterest=schedule.reduce((s,rw)=>s+rw.interest,0);
+  const emiRows=schedule.filter(rw=>!rw.isMoraRow);
+  const lastInst=emiRows.length?emiRows[emiRows.length-1].instTotal:0;
+  return {schedule, emi, lastInst, totalPayment, totalInterest, balAfterMora, emiCount:emiRows.length};
+}
+
+// Core calc
+function calc(){
+  const P=Math.max(0,+V('principal')||0);
+  const annRate=Math.max(0,+V('rate')||0);
+  const tenureVal=Math.max(1,+V('tenure')||1);
+  const tenureU=V('tenure-unit'), loanType=V('loan-type');
+  const procFeePc=Math.max(0,+V('proc-fee')||0)/100;
+  const gstPc=Math.max(0,+V('gst')||0)/100;
+  const moraM=Math.max(0,Math.floor(+V('mora')||0));
+  const cmpRateV=V('cmp-rate').trim();
+  const freqMap={monthly:12,quarterly:4,halfyearly:2};
+  const perYear=freqMap[gFreq], instMonths=12/perYear;
+  const totalMonths=tenureU==='years'?tenureVal*12:tenureVal;
+
+  $('mora-warn').style.display = (moraM>0 && moraM>=totalMonths) ? 'block' : 'none';
+  let N=Math.round((totalMonths-moraM)/instMonths);
+  N=Math.max(1,N);
+
+  // Date base
+  const sv=V('start-date'), parts=sv?sv.split('-'):[2024,1];
+  const baseYear=parseInt(parts[0],10), baseMonth=parseInt(parts[1],10)-1;
+
+  const res = computeSchedule({
+    P, annRate, N, perYear, instMonths, moraM, moraType:gMoraType, loanType, baseYear, baseMonth, prepayments:gPrepayments
+  });
+  gSchedule = res.schedule;
+  const {emi, lastInst, totalPayment, totalInterest, emiCount} = res;
+  const totalFee=P*procFeePc*(1+gstPc);
+
+  const isEqP = loanType === 'equal-principal';
+  $('s-emi').textContent = isEqP ? fmt(emi)+' to '+fmt(lastInst) : fmt(emi);
+  $('lbl-emi').textContent = isEqP ? 'First to Last Instalment' : 'EMI / Instalment';
+  $('s-total').textContent=fmt(totalPayment);
+  $('s-interest').textContent=fmt(totalInterest);
+  $('s-principal').textContent=fmt(P);
+  $('s-ipct').textContent=((totalInterest/(P||1))*100).toFixed(1)+'%';
+  $('s-fee').textContent=totalFee>0?fmt(totalFee):'--';
+  $('leg-p').textContent=fmt(P);
+  $('leg-i').textContent=fmt(totalInterest);
+  $('leg-f').textContent=totalFee>0?fmt(totalFee):'--';
+
+  // Prepayment savings (compared against exact same scenario without prepayments)
+  const sb=$('savings-box');
+  const totalPP=Object.values(gPrepayments).reduce((s,v)=>s+v,0);
+  if(totalPP>0){
+    const baseRes = computeSchedule({
+      P, annRate, N, perYear, instMonths, moraM, moraType:gMoraType, loanType, baseYear, baseMonth, prepayments:{}
+    });
+    const saved = baseRes.totalInterest - totalInterest;
+    const savedInst = baseRes.emiCount - emiCount;
+    sb.style.display='block';
+    sb.textContent=`💰 Prepayments save ${fmt(Math.max(0,saved))} in interest${savedInst>0?' & close '+savedInst+' instalment'+(savedInst>1?'s':'')+' early!':'!'}`;
+  } else sb.style.display='none';
+
+  drawDonut(P,totalInterest,totalFee,true);
+  drawLine(true);
+  renderTab(gActiveTab);
+
+  // Rate compare (supports 0%, Equal Principal, and Moratorium consistently)
+  const cmpR=parseFloat(cmpRateV);
+  if(cmpRateV!=='' && !isNaN(cmpR) && cmpR>=0){
+    const cmpRes = computeSchedule({
+      P, annRate:cmpR, N, perYear, instMonths, moraM, moraType:gMoraType, loanType, baseYear, baseMonth, prepayments:gPrepayments
+    });
+    const dE = cmpRes.emi - emi, dI = cmpRes.totalInterest - totalInterest;
+    $('cmp-section').style.display='block';
+    $('cmp-grid').innerHTML=`
+      <div class="cmp-card"><h4>Current: ${annRate}%</h4>
+        <div class="cmp-row"><span class="cmp-key">${isEqP?'First Inst.':'EMI'}</span><span class="cmp-val">${fmt(emi)}</span></div>
+        <div class="cmp-row"><span class="cmp-key">Total Interest</span><span class="cmp-val">${fmt(totalInterest)}</span></div>
+        <div class="cmp-row"><span class="cmp-key">Total Payment</span><span class="cmp-val">${fmt(totalPayment)}</span></div></div>
+      <div class="cmp-card"><h4>Compare: ${cmpR}%</h4>
+        <div class="cmp-row"><span class="cmp-key">${isEqP?'First Inst.':'EMI'}</span><span class="cmp-val">${fmt(cmpRes.emi)}</span></div>
+        <div class="cmp-row"><span class="cmp-key">Total Interest</span><span class="cmp-val">${fmt(cmpRes.totalInterest)}</span></div>
+        <div class="cmp-row"><span class="cmp-key">Total Payment</span><span class="cmp-val">${fmt(cmpRes.totalPayment)}</span></div></div>
+      <div class="cmp-card" style="grid-column:1/-1"><h4>Difference</h4>
+        <div class="cmp-row"><span class="cmp-key">${isEqP?'First Inst. Diff':'EMI Diff'}</span><span class="cmp-val ${dE>0?'neg':'pos'}">${dE>0?'+':(dE<0?'-':'')}${fmt(Math.abs(dE))}</span></div>
+        <div class="cmp-row"><span class="cmp-key">Interest Diff</span><span class="cmp-val ${dI>0?'neg':'pos'}">${dI>0?'+':(dI<0?'-':'')}${fmt(Math.abs(dI))}</span></div></div>`;
+  } else $('cmp-section').style.display='none';
+}
+
+// Charts -- single function with animate flag
+function drawDonut(P,totalInterest,totalFee,animate){
+  const canvas=$('donut-canvas'), ctx=canvas.getContext('2d');
+  const segs=[{val:P,color:cssVar('--blue')},{val:totalInterest,color:cssVar('--red')},{val:totalFee,color:cssVar('--accent')}].filter(s=>s.val>0.01);
+  const total=segs.reduce((s,g)=>s+g.val,0);
+  if(!total) return;
+  if(gDonutRaf){cancelAnimationFrame(gDonutRaf);gDonutRaf=null;}
+  const dur=animate?600:0, start=performance.now();
+  function frame(ts){
+    const t=Math.min((ts-start)/Math.max(dur,1),1), arc=(1-Math.pow(1-t,3))*Math.PI*2;
+    ctx.clearRect(0,0,140,140);
+    let angle=-Math.PI/2;
+    segs.forEach(seg=>{ const sw=(seg.val/total)*arc; ctx.beginPath();ctx.moveTo(70,70);ctx.arc(70,70,58,angle,angle+sw);ctx.closePath();ctx.fillStyle=seg.color;ctx.fill();angle+=sw; });
+    ctx.beginPath();ctx.arc(70,70,36,0,Math.PI*2);ctx.fillStyle=cssVar('--bg2');ctx.fill();
+    if(t<1) gDonutRaf=requestAnimationFrame(frame);
+  }
+  gDonutRaf=requestAnimationFrame(frame);
+}
+
+function drawLine(animate){
+  if(!gSchedule.length) return;
+  const canvas=$('line-canvas'), ctx=canvas.getContext('2d');
+  const W=canvas.parentElement.clientWidth||760, H=210;
+  canvas.width=W; canvas.height=H; canvas.style.width=W+'px'; canvas.style.height=H+'px';
+  const pad={t:16,r:16,b:32,l:60}, cW=W-pad.l-pad.r, cH=H-pad.t-pad.b;
+  const maxY=Math.max(Math.max(0,+V('principal')||0)||1, ...gSchedule.map(d=>d.balance));
+  const maxN=gSchedule.length;
+  const step=Math.max(1,Math.floor(maxN/150));
+  const pts=gSchedule.filter((_,i)=>i%step===0||i===maxN-1);
+  const px=n=>pad.l+(n/maxN)*cW, py=v=>pad.t+(1-Math.max(0,v)/maxY)*cH;
+  if(gLineRaf){cancelAnimationFrame(gLineRaf);gLineRaf=null;}
+  const dur=animate?700:0, startTs=performance.now();
+  function frame(ts){
+    const t=Math.min((ts-startTs)/Math.max(dur,1),1), ease=1-Math.pow(1-t,3);
+    const vis=pts.slice(0,Math.max(2,Math.ceil(ease*pts.length)));
+    ctx.clearRect(0,0,W,H);
+    // Grid
+    ctx.strokeStyle=cssVar('--border'); ctx.lineWidth=1;
+    [0,.25,.5,.75,1].forEach(f=>{ const y=pad.t+f*cH; ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+cW,y);ctx.stroke(); ctx.fillStyle=cssVar('--muted');ctx.font='10px "JetBrains Mono",monospace';ctx.textAlign='right';ctx.fillText(fmtShort((1-f)*maxY),pad.l-5,y+4); });
+    // X labels
+    const xStep=Math.max(1,Math.floor(maxN/6));
+    ctx.textAlign='center';
+    gSchedule.filter((_,i)=>i%xStep===0).forEach(d=>{ ctx.fillStyle=cssVar('--muted');ctx.font='10px "JetBrains Mono",monospace';ctx.fillText(d.num,px(d.num),H-8); });
+    if(vis.length<2){ if(t<1) gLineRaf=requestAnimationFrame(frame); return; }
+    // Area
+    const grad=ctx.createLinearGradient(0,pad.t,0,pad.t+cH);
+    grad.addColorStop(0,cssVar('--accent')+'55'); grad.addColorStop(1,cssVar('--accent')+'00');
+    ctx.beginPath();ctx.moveTo(px(vis[0].num),pad.t+cH);
+    vis.forEach(d=>ctx.lineTo(px(d.num),py(d.balance)));
+    ctx.lineTo(px(vis[vis.length-1].num),pad.t+cH);ctx.closePath();ctx.fillStyle=grad;ctx.fill();
+    // Line
+    ctx.beginPath();ctx.strokeStyle=cssVar('--accent');ctx.lineWidth=2;ctx.lineJoin='round';
+    vis.forEach((d,i)=>i===0?ctx.moveTo(px(d.num),py(d.balance)):ctx.lineTo(px(d.num),py(d.balance)));
+    ctx.stroke();
+    if(t<1) gLineRaf=requestAnimationFrame(frame);
+  }
+  gLineRaf=requestAnimationFrame(frame);
+}
+
+// Tables
+function showTab(t,el){
+  gActiveTab=t;
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on')); el.classList.add('on');
+  ['schedule','yearly','fy'].forEach(id=>{ $('tab-'+id).style.display=id===t?'block':'none'; });
+  renderTab(t);
+}
+function renderTab(t){ if(t==='schedule')renderSchedule(); else if(t==='yearly')renderYearly(); else renderFY(); }
+
+function renderSchedule(){
+  if(!gSchedule.length) return;
+  const P=Math.max(0,+V('principal')||0)||1;
+  $('tb-sched').innerHTML=gSchedule.map(row=>{
+    const isAcc=row.isMoraRow&&row.moraType==='accrued';
+    const isSvc=row.isMoraRow&&row.moraType==='serviced';
+    const pct=Math.min(100,Math.max(0,(P-row.balance)/P*100));
+    const badge=isAcc?' <span style="font-size:10px;color:var(--red);font-weight:700">[accrued]</span>':isSvc?' <span style="font-size:10px;color:var(--accent);font-weight:700">[serviced]</span>':'';
+    const payCell=isAcc?'<span style="color:var(--muted);font-size:11px">capitalised</span>':fmtD(row.instTotal);
+    const intCell=isAcc?`<span style="color:var(--red)" title="Capitalised into balance">${fmtD(row.interest)} (+)</span>`:`<span style="color:var(--red)">${fmtD(row.interest)}</span>`;
+    const rowStyle=isAcc?' style="background:rgba(242,108,79,.06)"':isSvc?' style="background:rgba(245,166,35,.06)"':'';
+    return `<tr${rowStyle}><td>${row.num}${badge}</td><td>${row.date}</td><td>${payCell}</td><td style="color:var(--blue)">${row.isMoraRow?'--':fmtD(row.principal)}</td><td>${intCell}</td><td>${fmtD(row.balance)}</td><td><div class="prog-bar-wrap"><div class="prog-track"><div class="prog-fill" style="width:${pct.toFixed(1)}%"></div></div><span class="prog-lbl">${pct.toFixed(0)}%</span></div></td></tr>`;
+  }).join('');
+}
+
+function aggTable(keyFn){
+  const map={};
+  gSchedule.forEach(r=>{ const k=keyFn(r); if(!map[k])map[k]={P:0,I:0,bal:0}; map[k].P+=r.principal;map[k].I+=r.interest;map[k].bal=r.balance; });
+  return map;
+}
+
+function renderAggTable(tbId,map){
+  let totP=0,totI=0,html='';
+  Object.keys(map).sort().forEach(k=>{ const d=map[k]; totP+=d.P;totI+=d.I; html+=`<tr><td>${k}</td><td style="color:var(--blue)">${fmtD(d.P)}</td><td style="color:var(--red)">${fmtD(d.I)}</td><td>${fmtD(d.P+d.I)}</td><td>${fmtD(d.bal)}</td></tr>`; });
+  html+=`<tr class="grand"><td>Grand Total</td><td style="color:var(--blue)">${fmtD(totP)}</td><td style="color:var(--red)">${fmtD(totI)}</td><td>${fmtD(totP+totI)}</td><td>--</td></tr>`;
+  $(tbId).innerHTML=html;
+}
+
+function renderYearly(){ if(gSchedule.length) renderAggTable('tb-yearly',aggTable(r=>r.calYear)); }
+function renderFY(){     if(gSchedule.length) renderAggTable('tb-fy',aggTable(r=>r.fy)); }
+
+// Prepayments
+function openModal(){  $('overlay').classList.add('open'); }
+function closeModal(){ $('overlay').classList.remove('open'); calc(); }
+function addPrepay(){
+  const inst=parseInt(V('pp-inst'),10), amt=parseFloat(V('pp-amt'));
+  if(!inst||inst<1||!amt||amt<=0) return;
+  gPrepayments[inst]=(gPrepayments[inst]||0)+amt;
+  renderPPList(); $('pp-inst').value=''; $('pp-amt').value='';
+}
+function delPrepay(k){ delete gPrepayments[k]; renderPPList(); }
+function renderPPList(){
+  const keys=Object.keys(gPrepayments).map(Number).sort((a,b)=>a-b);
+  $('pp-list').innerHTML=keys.length?keys.map(k=>`<div class="pp-item"><span>Instalment #${k}</span><span style="font-family:var(--mono);font-weight:600">${fmt(gPrepayments[k])}</span><button class="pp-del" onclick="delPrepay(${k})">✕</button></div>`).join(''):'<div style="color:var(--muted);font-size:12px;padding:10px 0;text-align:center">No prepayments added yet.</div>';
+}
+
+// Print
+function printPage(){
+  ['schedule','yearly','fy'].forEach(t=>{ $('tab-'+t).style.display='block'; renderTab(t); });
+  window.print();
+  setTimeout(()=>{ ['schedule','yearly','fy'].forEach(t=>{ $('tab-'+t).style.display=t===gActiveTab?'block':'none'; }); },500);
+}
+
+// Redraw both canvases at a fixed width -- called by beforeprint handler
+function redrawForPrint(){
+  if(!gSchedule.length) return;
+  const P=Math.max(0,+V('principal')||0);
+  const I=gSchedule.reduce((s,r)=>s+r.interest,0);
+  const fee=P*(Math.max(0,+V('proc-fee')||0)/100)*(1+Math.max(0,+V('gst')||0)/100);
+  drawDonut(P,I,fee,false);
+  const canvas=$('line-canvas'), ctx=canvas.getContext('2d');
+  canvas.width=760; canvas.height=210;
+  canvas.style.width='760px'; canvas.style.height='210px';
+  const pad={t:16,r:16,b:32,l:60}, cW=760-pad.l-pad.r, cH=210-pad.t-pad.b;
+  const maxY=Math.max(P||1, ...gSchedule.map(d=>d.balance));
+  const maxN=gSchedule.length;
+  const step=Math.max(1,Math.floor(maxN/150));
+  const pts=gSchedule.filter((_,i)=>i%step===0||i===maxN-1);
+  const px=n=>pad.l+(n/maxN)*cW, py=v=>pad.t+(1-Math.max(0,v)/maxY)*cH;
+  ctx.clearRect(0,0,760,210);
+  ctx.strokeStyle=cssVar('--border'); ctx.lineWidth=1;
+  [0,.25,.5,.75,1].forEach(f=>{
+    const y=pad.t+f*cH, val=(1-f)*maxY;
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(pad.l+cW,y); ctx.stroke();
+    ctx.fillStyle=cssVar('--muted'); ctx.font='10px monospace';
+    ctx.textAlign='right'; ctx.fillText(fmtShort(val),pad.l-5,y+4);
+  });
+  const xStep=Math.max(1,Math.floor(maxN/6));
+  ctx.textAlign='center';
+  gSchedule.filter((_,i)=>i%xStep===0).forEach(d=>{ ctx.fillStyle=cssVar('--muted'); ctx.font='10px monospace'; ctx.fillText(d.num,px(d.num),210-8); });
+  if(pts.length<2) return;
+  const grad=ctx.createLinearGradient(0,pad.t,0,pad.t+cH);
+  grad.addColorStop(0,cssVar('--accent')+'55'); grad.addColorStop(1,cssVar('--accent')+'00');
+  ctx.beginPath(); ctx.moveTo(px(pts[0].num),pad.t+cH);
+  pts.forEach(d=>ctx.lineTo(px(d.num),py(d.balance)));
+  ctx.lineTo(px(pts[pts.length-1].num),pad.t+cH); ctx.closePath(); ctx.fillStyle=grad; ctx.fill();
+  ctx.beginPath(); ctx.strokeStyle=cssVar('--accent'); ctx.lineWidth=2; ctx.lineJoin='round';
+  pts.forEach((d,i)=>i===0?ctx.moveTo(px(d.num),py(d.balance)):ctx.lineTo(px(d.num),py(d.balance)));
+  ctx.stroke();
+}
+
+function restoreAfterPrint(){
+  if(gSchedule.length) drawLine(false);
+}
+
+window.addEventListener('beforeprint', redrawForPrint);
+window.addEventListener('afterprint',  restoreAfterPrint);
+
+// Export CSV
+function exportCSV(){
+  if(!gSchedule.length){alert('Please calculate EMI first.');return;}
+  const amt=Math.max(0,+V('principal')||0);
+  const amtLabel=amt>=1e7?(amt/1e7).toFixed(2)+'Cr':(amt/1e5).toFixed(2)+'L';
+  const d=new Date();
+  const ds=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+  const ts=String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0');
+  const filename=`EMI_REPAYMENT_SCHEDULE_${amtLabel}_${ds}_${ts}.csv`;
+  let csv=`\uFEFFEMI REPAYMENT SCHEDULE\r\nCreated by,hsk001 (https://github.com/hsk001/EMICalPro)\r\nLoan Amount,${amt.toFixed(2)}\r\nRate,${V('rate')}%\r\nTenure,${V('tenure')} ${V('tenure-unit')}\r\nFrequency,${gFreq}\r\nRepayment Method,${V('loan-type')==='equal-principal'?'Equal Principal':'EMI (Reducing Balance)'}\r\n\r\n`;
+  csv+=`SECTION 1: FULL REPAYMENT SCHEDULE\r\n#,Date,Payment/Accrual,Principal,Interest,Balance,Cum. Principal\r\n`;
+  gSchedule.forEach(r=>{ csv+=`${r.num},${r.date},${r.isMoraRow&&r.moraType==='accrued'?'Capitalised':r.instTotal.toFixed(2)},${r.principal.toFixed(2)},${r.interest.toFixed(2)},${r.balance.toFixed(2)},${r.cumPrincipal.toFixed(2)}\r\n`; });
+  const yMap=aggTable(r=>r.calYear), fMap=aggTable(r=>r.fy);
+  csv+=`\r\nSECTION 2: YEAR-WISE SUMMARY\r\nYear,Principal,Interest,Total,Year-end Balance\r\n`;
+  Object.keys(yMap).sort().forEach(k=>{ const d=yMap[k]; csv+=`${k},${d.P.toFixed(2)},${d.I.toFixed(2)},${(d.P+d.I).toFixed(2)},${d.bal.toFixed(2)}\r\n`; });
+  csv+=`\r\nSECTION 3: FINANCIAL YEAR SUMMARY (Apr-Mar)\r\nFinancial Year,Principal,Interest,Total,Year-end Balance\r\n`;
+  Object.keys(fMap).sort().forEach(k=>{ const d=fMap[k]; csv+=`${k},${d.P.toFixed(2)},${d.I.toFixed(2)},${(d.P+d.I).toFixed(2)},${d.bal.toFixed(2)}\r\n`; });
+  const ppKeys=Object.keys(gPrepayments);
+  if(ppKeys.length){ csv+=`\r\nPREPAYMENTS\r\nInstalment #,Amount\r\n`; ppKeys.map(Number).sort((a,b)=>a-b).forEach(k=>{ csv+=`${k},${gPrepayments[k].toFixed(2)}\r\n`; }); }
+  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
+  const a=document.createElement('a'); a.href=url; a.download=filename; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+// Resize
+let resizeTimer;
+window.addEventListener('resize',()=>{ clearTimeout(resizeTimer); resizeTimer=setTimeout(()=>{ if(gSchedule.length)drawLine(false); },120); });
+</script>
+</body>
+</html>
