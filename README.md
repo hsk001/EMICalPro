@@ -2,7 +2,6 @@
 
 A fast, single-file, zero-dependency loan repayment planner and EMI calculator built with vanilla HTML, CSS, and JavaScript. Designed for Indian banking conventions (Lakhs/Crores formatting and April–March Financial Year summaries) while supporting multiple themes, prepayments, moratoriums, and print/CSV exports.
 
-**Live Demo / Repository:** [github.com/hsk001/EMICalPro](https://github.com/hsk001/EMICalPro)  
 **Author:** [hsk001](https://github.com/hsk001)
 
 ---
@@ -39,7 +38,7 @@ No build tools, package managers, or servers are required.
    ```bash
    git clone https://github.com/hsk001/EMICalPro.git
    ```
-2. Open `index.html` (or `EMI_Calculator_Pro_v2_credits.html`) in any modern web browser.
+2. Open `index.html` in any modern web browser.
 
 ---
 
