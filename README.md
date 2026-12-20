@@ -39,7 +39,7 @@ No build tools, package managers, or servers are required.
    git clone https://github.com/hsk001/EMICalPro.git
    ```
 2. Open `index.html` in any modern web browser.
-
+3. Or use it online at https://hsk001.github.io/EMICalPro/
 ---
 
 ## Roadmap
